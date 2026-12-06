@@ -1,7 +1,7 @@
 // Guarda la app para que funcione sin internet.
 // Sube el número de versión cuando cambies index.html para que los móviles descarguen la nueva.
-const CACHE = 'test-armas-v9';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'test-armas-v10';
+const FILES = ['./', 'index.html', 'plan.ics', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

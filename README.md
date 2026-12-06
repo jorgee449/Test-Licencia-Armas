@@ -6,6 +6,7 @@ App para preparar el examen teórico de la licencia de armas D y E, con el estil
 - **Examen inteligente**: 20 preguntas repartidas por tema como el real, con más probabilidad de las que fallas, las que no has visto y las marcadas.
 - **Tests por tema** con todas las preguntas de cada tema.
 - **Fallos**, **preguntas marcadas**, **Estudiar** con buscador y **Progreso**.
+- **Plan hasta el examen** (22 de diciembre): cuenta atrás, objetivo del día y recordatorios en el calendario (`plan.ics`).
 - Funciona **sin internet** y se instala en el móvil como una app.
 
 ## Instalar en el móvil

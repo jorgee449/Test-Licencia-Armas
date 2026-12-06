@@ -159,6 +159,20 @@ main.noNav{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .love-m{font-size:18px;font-weight:800;line-height:1.35;text-wrap:balance}
 @keyframes pop{from{transform:scale(.85);opacity:.4}to{transform:none;opacity:1}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.plan{background:var(--surface);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(20,35,70,.06)}
+.plan-top{display:flex;align-items:center;gap:14px}
+.plan-n{flex:none;min-width:56px;height:56px;padding:0 8px;border-radius:16px;background:var(--sun);color:#1b1b1b;display:grid;place-items:center;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums}
+.plan-top b{font-size:17px;font-weight:900;display:block;line-height:1.2}
+.plan-top p,.plan.exam p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.plan.exam{flex-direction:row;align-items:center;background:linear-gradient(160deg,#ff5f9e,#e0357a);color:#fff}
+.plan.exam p{color:#fff;opacity:.95}.plan.exam .plan-n{background:#fff;color:#e0357a;font-size:18px}
+.plan-day{display:flex;flex-direction:column;gap:4px;background:var(--soft);border-radius:16px;padding:14px}
+.plan-day small{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--primary)}
+.plan-day b{font-size:18px;font-weight:900;line-height:1.25}
+.plan-day p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.plan-links{display:flex;flex-direction:column;gap:8px}
+.plan-link{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--primary);text-decoration:none;padding:4px 2px;text-align:left}
+.plan-link.warn{color:var(--warn)}
 .link{color:var(--muted);font-weight:700;font-size:14px;text-decoration:underline;padding:6px;align-self:center}
 
 /* results */
@@ -250,6 +264,8 @@ const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const mmss = s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const fdate = t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' · '+new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const I = {
+  bell:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  save:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   spark:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -289,13 +305,44 @@ function go(t){ stopTimer(); session=null; tab=t; ({home,tests,fallosView,progre
 function modal(html){ $('#modal').innerHTML = html?`<div class="sheet"><div class="card">${html}</div></div>`:''; }
 
 /* ---------- tabs ---------- */
+/* ---------- plan de estudio hasta el examen ---------- */
+const EXAM_DAY = '2026-12-22';
+const PLAN = {"2026-12-06": {"t": "Tema I y tema VII", "d": "Tests por tema con «Corregir al momento» encendido. Al acabar, deja Fallos a cero.", "go": {"temas": [1, 7]}, "bk": false}, "2026-12-07": {"t": "Tema II", "d": "Test del tema con corrección al momento y repaso de Fallos.", "go": {"temas": [2]}, "bk": false}, "2026-12-08": {"t": "Tema III", "d": "Test del tema con corrección al momento y repaso de Fallos.", "go": {"temas": [3]}, "bk": true}, "2026-12-09": {"t": "Tema IV", "d": "Test del tema con corrección al momento y repaso de Fallos.", "go": {"temas": [4]}, "bk": false}, "2026-12-10": {"t": "Tema V", "d": "Test del tema con corrección al momento y repaso de Fallos.", "go": {"temas": [5]}, "bk": false}, "2026-12-11": {"t": "Tema VI y exámenes 1 a 5", "d": "Primero el tema VI. Después los exámenes 1 a 5 como el real (corrección al final).", "go": {"temas": [6], "ex": [1, 5]}, "bk": true}, "2026-12-12": {"t": "Exámenes 6 a 12", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [6, 12]}, "bk": false}, "2026-12-13": {"t": "Exámenes 13 a 19", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [13, 19]}, "bk": false}, "2026-12-14": {"t": "Exámenes 20 a 26", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [20, 26]}, "bk": true}, "2026-12-15": {"t": "Exámenes 27 a 33", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [27, 33]}, "bk": false}, "2026-12-16": {"t": "Exámenes 34 a 41", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [34, 41]}, "bk": false}, "2026-12-17": {"t": "Exámenes 42 a 50", "d": "Exámenes como el real (corrección al final). Al acabar, repasa Fallos.", "go": {"ex": [42, 50]}, "bk": true}, "2026-12-18": {"t": "4 exámenes inteligentes", "d": "Y repite los exámenes que tengas en rojo. Objetivo: 18 o más de 20.", "go": {"smart": 4}, "bk": false}, "2026-12-19": {"t": "4 exámenes inteligentes", "d": "Y repite los exámenes que tengas en rojo. Objetivo: 18 o más de 20.", "go": {"smart": 4}, "bk": false}, "2026-12-20": {"t": "4 exámenes inteligentes", "d": "Y repite los exámenes que tengas en rojo. Objetivo: 18 o más de 20.", "go": {"smart": 4}, "bk": true}, "2026-12-21": {"t": "Repaso suave", "d": "2 exámenes inteligentes y repasa tus preguntas marcadas. Después, ¡a descansar!", "go": {"smart": 2}, "bk": false}};
+const ROMANS = t=>ROMAN[t-1];
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function daysLeft(){ const [y,m,d]=EXAM_DAY.split('-').map(Number); const t=new Date(); t.setHours(0,0,0,0); return Math.round((new Date(y,m-1,d)-t)/86400000); }
+function planCard(){
+  const left = daysLeft();
+  if(left < 0) return '';
+  if(left === 0) return `<div class="plan exam"><span class="plan-n">¡Hoy!</span><div><b>Hoy es el examen 🍀</b><p>Mucha suerte, Erika. Tú puedes. Jorge te quiere mucho 😘😘</p></div></div>`;
+  const p = PLAN[todayStr()];
+  const bkOld = !S.lastBackup || (Date.now()-S.lastBackup) > 3*86400000;
+  return `<div class="plan">
+      <div class="plan-top"><span class="plan-n">${left}</span><div><b>${left===1?'Falta 1 día':'Faltan '+left+' días'} para el examen</b><p>22 de diciembre</p></div></div>
+      ${p?`<div class="plan-day"><small>OBJETIVO DE HOY</small><b>${esc(p.t)}</b><p>${esc(p.d)}</p><button class="btn main" id="planGo">Empezar</button></div>`:''}
+      <div class="plan-links">
+        <a class="plan-link" href="plan.ics">${I.bell} Recordatorios en el calendario</a>
+        ${bkOld && Object.keys(S.stats).length?`<button class="plan-link warn" id="planBk">${I.save} Toca hacer copia de seguridad</button>`:''}
+      </div>
+    </div>`;
+}
+function planGo(){
+  const p = PLAN[todayStr()]; if(!p) return;
+  const g = p.go;
+  if(g.temas){ const t = g.temas.find(t=>S.best['tema-'+t]===undefined); if(t!==undefined || !g.ex){ const tt = t ?? g.temas[0]; const qs=Q.filter(q=>q.t===tt);
+      return start({mode:S.instant?'practice':'test', list:S.random?shuffle(qs):qs, title:'Tema '+ROMANS(tt), testId:'tema-'+tt, back:'home'}); } }
+  if(g.ex){ const e = EXAMS.slice(g.ex[0]-1, g.ex[1]).find(e=>S.best[e.id]===undefined) || EXAMS.slice(g.ex[0]-1, g.ex[1]).find(e=>!passed(e));
+    if(e) return startExam(e,'home'); return startExam(null,'home'); }
+  startExam(null,'home');
+}
+
 function home(){
   shell('Licencia de Armas D y E');
   const pr = readiness();
   const exams = S.hist.filter(x=>x.mode==='exam');
   const last = exams.slice(-8).reverse();
   const nf = fallos().length, nm = marcadas().length, nx = nextExam(), npass = EXAMS.filter(passed).length;
-  app.innerHTML = `
+  app.innerHTML = planCard() + `
     <div class="hero">
       <div><h2>${exams.length? (pr>=80?'¡Vas muy bien!':'Sigue practicando'):'¿Preparado para el examen?'}</h2>
       <p>${exams.length? (Math.min(5,exams.length)===1?'Nota de tu último simulacro.':`Nota media de tus últimos ${Math.min(5,exams.length)} simulacros.`):'Haz un simulacro para ver cómo vas. Hasta entonces, el círculo muestra las preguntas que ya aciertas.'}</p></div>
@@ -312,6 +359,8 @@ function home(){
       <button class="tile" id="study"><span class="ic green">${I.book}</span><b>Estudiar</b><span>Preguntas con su respuesta y buscador</span></button>
     </div>`;
   $('#exam').onclick = ()=>startExam(nx||null);
+  const pg=$('#planGo'); if(pg) pg.onclick = planGo;
+  const pb=$('#planBk'); if(pb) pb.onclick = ()=>{ go('progreso'); backupSave(); $('#bkBox').scrollIntoView({block:'center'}); };
   const sm=$('#smart'); if(sm) sm.onclick = ()=>startExam(null);
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   $('#flags').onclick = ()=>{ const m=marcadas(); if(m.length) start({mode:'practice', list:shuffle(m), title:'Preguntas marcadas', back:'home'}); else toast('Aún no has marcado ninguna. Usa la bandera ⚑ durante un test.'); };
@@ -422,6 +471,7 @@ function backupCode(){
 }
 function backupSave(){
   const code = backupCode();
+  S.lastBackup = Date.now(); save();
   const n = Object.keys(S.stats).length;
   $('#bkBox').innerHTML = `
     <textarea id="bkText" readonly rows="4" style="width:100%;font:12px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--fg);word-break:break-all">${code}</textarea>
