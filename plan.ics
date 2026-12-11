@@ -23,190 +23,102 @@ TZNAME:CEST
 END:DAYLIGHT
 END:VTIMEZONE
 BEGIN:VEVENT
-UID:test-armas-202612061900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261206T190000
-DTEND;TZID=Europe/Madrid:20261206T193000
-SUMMARY:🎯 Test Armas: Tema I y tema VII
-DESCRIPTION:Tests por tema con «Corregir al momento» encendido. Al acab
- ar\, deja Fallos a cero.\n\nAbre la app: https://jorgee449.github.io/Tes
- t-Licencia-Armas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema I y tema VII
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:test-armas-202612071900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261207T190000
-DTEND;TZID=Europe/Madrid:20261207T193000
-SUMMARY:🎯 Test Armas: Tema II
-DESCRIPTION:Test del tema con corrección al momento y repaso de Fallos.\
- n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema II
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:test-armas-202612081900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261208T190000
-DTEND;TZID=Europe/Madrid:20261208T193000
-SUMMARY:🎯 Test Armas: Tema III
-DESCRIPTION:Test del tema con corrección al momento y repaso de Fallos.\
- n\nHoy toca también copia de seguridad: Progreso → Guardar copia.\n\n
- Abre la app: https://jorgee449.github.io/Test-Licencia-Armas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema III
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:test-armas-202612091900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261209T190000
-DTEND;TZID=Europe/Madrid:20261209T193000
-SUMMARY:🎯 Test Armas: Tema IV
-DESCRIPTION:Test del tema con corrección al momento y repaso de Fallos.\
- n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema IV
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:test-armas-202612101900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261210T190000
-DTEND;TZID=Europe/Madrid:20261210T193000
-SUMMARY:🎯 Test Armas: Tema V
-DESCRIPTION:Test del tema con corrección al momento y repaso de Fallos.\
- n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema V
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:test-armas-202612111900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261211T190000
 DTEND;TZID=Europe/Madrid:20261211T193000
-SUMMARY:🎯 Test Armas: Tema VI y exámenes 1 a 5
-DESCRIPTION:Primero el tema VI. Después los exámenes 1 a 5 como el real
-  (corrección al final).\n\nHoy toca también copia de seguridad: Progre
- so → Guardar copia.\n\nAbre la app: https://jorgee449.github.io/Test-L
- icencia-Armas/
+SUMMARY:🎯 Test Armas: Exámenes 1 a 8
+DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
+ pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
+ rmas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Tema VI y exámenes 1 a 5
+DESCRIPTION:🎯 Test Armas: Exámenes 1 a 8
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612121900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261212T190000
 DTEND;TZID=Europe/Madrid:20261212T193000
-SUMMARY:🎯 Test Armas: Exámenes 6 a 12
+SUMMARY:🎯 Test Armas: Exámenes 9 a 16
 DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
- pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
- rmas/
+ pasa Fallos.\n\nHoy toca también copia de seguridad: Progreso → Guard
+ ar copia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Arma
+ s/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Exámenes 6 a 12
+DESCRIPTION:🎯 Test Armas: Exámenes 9 a 16
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612131900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261213T190000
 DTEND;TZID=Europe/Madrid:20261213T193000
-SUMMARY:🎯 Test Armas: Exámenes 13 a 19
+SUMMARY:🎯 Test Armas: Exámenes 17 a 24
 DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
  pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
  rmas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Exámenes 13 a 19
+DESCRIPTION:🎯 Test Armas: Exámenes 17 a 24
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612141900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261214T190000
 DTEND;TZID=Europe/Madrid:20261214T193000
-SUMMARY:🎯 Test Armas: Exámenes 20 a 26
+SUMMARY:🎯 Test Armas: Exámenes 25 a 32
 DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
- pasa Fallos.\n\nHoy toca también copia de seguridad: Progreso → Guard
- ar copia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Arma
- s/
+ pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
+ rmas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Exámenes 20 a 26
+DESCRIPTION:🎯 Test Armas: Exámenes 25 a 32
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612151900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261215T190000
 DTEND;TZID=Europe/Madrid:20261215T193000
-SUMMARY:🎯 Test Armas: Exámenes 27 a 33
+SUMMARY:🎯 Test Armas: Exámenes 33 a 41
 DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
- pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
- rmas/
+ pasa Fallos.\n\nHoy toca también copia de seguridad: Progreso → Guard
+ ar copia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Arma
+ s/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Exámenes 27 a 33
+DESCRIPTION:🎯 Test Armas: Exámenes 33 a 41
 TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612161900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261216T190000
 DTEND;TZID=Europe/Madrid:20261216T193000
-SUMMARY:🎯 Test Armas: Exámenes 34 a 41
+SUMMARY:🎯 Test Armas: Exámenes 42 a 50
 DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
  pasa Fallos.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-A
  rmas/
-URL:https://jorgee449.github.io/Test-Licencia-Armas/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:🎯 Test Armas: Exámenes 34 a 41
-TRIGGER:PT0M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:test-armas-202612171900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
-DTSTART;TZID=Europe/Madrid:20261217T190000
-DTEND;TZID=Europe/Madrid:20261217T193000
-SUMMARY:🎯 Test Armas: Exámenes 42 a 50
-DESCRIPTION:Exámenes como el real (corrección al final). Al acabar\, re
- pasa Fallos.\n\nHoy toca también copia de seguridad: Progreso → Guard
- ar copia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Arma
- s/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -215,14 +127,32 @@ TRIGGER:PT0M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:test-armas-202612171900@jorgee449.github.io
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
+DTSTART;TZID=Europe/Madrid:20261217T190000
+DTEND;TZID=Europe/Madrid:20261217T193000
+SUMMARY:🎯 Test Armas: Repetir exámenes en rojo
+DESCRIPTION:Repite los exámenes que tengas en rojo y haz 2 exámenes int
+ eligentes.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Arm
+ as/
+URL:https://jorgee449.github.io/Test-Licencia-Armas/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:🎯 Test Armas: Repetir exámenes en rojo
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:test-armas-202612181900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261218T190000
 DTEND;TZID=Europe/Madrid:20261218T193000
 SUMMARY:🎯 Test Armas: 4 exámenes inteligentes
-DESCRIPTION:Y repite los exámenes que tengas en rojo. Objetivo: 18 o má
- s de 20.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas
- /
+DESCRIPTION:Y repite los exámenes que sigan en rojo. Objetivo: 18 o más
+  de 20.\n\nHoy toca también copia de seguridad: Progreso → Guardar co
+ pia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -232,13 +162,13 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612191900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261219T190000
 DTEND;TZID=Europe/Madrid:20261219T193000
 SUMMARY:🎯 Test Armas: 4 exámenes inteligentes
-DESCRIPTION:Y repite los exámenes que tengas en rojo. Objetivo: 18 o má
- s de 20.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas
- /
+DESCRIPTION:Y repite los exámenes que sigan en rojo. Objetivo: 18 o más
+  de 20.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -248,13 +178,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612201900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261220T190000
 DTEND;TZID=Europe/Madrid:20261220T193000
 SUMMARY:🎯 Test Armas: 4 exámenes inteligentes
-DESCRIPTION:Y repite los exámenes que tengas en rojo. Objetivo: 18 o má
- s de 20.\n\nHoy toca también copia de seguridad: Progreso → Guardar c
- opia.\n\nAbre la app: https://jorgee449.github.io/Test-Licencia-Armas/
+DESCRIPTION:Y repasa tus preguntas marcadas. Objetivo: 18 o más de 20.\n
+ \nHoy toca también copia de seguridad: Progreso → Guardar copia.\n\nA
+ bre la app: https://jorgee449.github.io/Test-Licencia-Armas/
 URL:https://jorgee449.github.io/Test-Licencia-Armas/
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -264,7 +195,8 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612211900@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261221T190000
 DTEND;TZID=Europe/Madrid:20261221T193000
 SUMMARY:🎯 Test Armas: Repaso suave
@@ -280,7 +212,8 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:test-armas-202612220800@jorgee449.github.io
-DTSTAMP:20261206T120000Z
+DTSTAMP:20261211T111413Z
+SEQUENCE:1
 DTSTART;TZID=Europe/Madrid:20261222T080000
 DTEND;TZID=Europe/Madrid:20261222T090000
 SUMMARY:🍀 ¡Hoy es el examen! Mucha suerte\, Erika
