@@ -308,20 +308,25 @@ async function decodeCurso(txt){
   return JSON.parse(decodeURIComponent(escape(atob(txt.slice(i+CBK.length)))));
 }
 function importCurso(){
-  modal(`<h3>Añadir tests del curso</h3><p class="muted" style="margin:0">Pega aquí el código que te ha pasado Claude (empieza por ${CBK}). Las preguntas se guardan solo en este móvil.</p>
-    <textarea id="cin" rows="4" style="width:100%;font:12px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);word-break:break-all"></textarea>
+  modal(`<h3>Añadir tests del curso</h3><p class="muted" style="margin:0">Elige el archivo que te ha mandado Claude (se llama <b>tests-curso.txt</b>). Las preguntas se guardan solo en este móvil.</p>
+    <label class="btn main" style="display:block;text-align:center">Elegir archivo<input id="cfile" type="file" accept=".txt,text/plain" hidden></label>
+    <details><summary class="muted" style="font-size:14px">O pega un código</summary>
+    <textarea id="cin" rows="3" style="width:100%;margin-top:8px;font:12px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);word-break:break-all"></textarea>
+    <button class="btn green" id="yes" style="width:100%;margin-top:8px">Añadir</button></details>
     <p class="muted" id="cmsg" style="margin:0"></p>
-    <div class="nav" style="grid-template-columns:1fr 1fr"><button class="btn" id="no">Cancelar</button><button class="btn green" id="yes">Añadir</button></div>`);
+    <button class="btn" id="no">Cancelar</button>`);
   $('#no').onclick=()=>modal('');
-  $('#yes').onclick=async ()=>{
-    const txt=$('#cin').value.replace(/\s+/g,''); let o;
-    try{ o = await decodeCurso(txt); if(!o||typeof o!=='object') throw 0; }
-    catch(e){ $('#cmsg').innerHTML='<b class="tagbad">Ese código no es válido.</b> Cópialo entero, desde CURSO hasta el final.'; return; }
+  const apply = async txt=>{
+    let o;
+    try{ o = await decodeCurso(txt.replace(/\s+/g,'')); if(!o||typeof o!=='object') throw 0; }
+    catch(e){ $('#cmsg').innerHTML='<b class="tagbad">Ese archivo o código no es válido.</b>'; return; }
     const d = loadCurso(); let n=0; for(const t in o){ d[t]=o[t]; n+=o[t].length; }
     try{ localStorage.setItem(CKEY, JSON.stringify(d)); }catch(e){}
     loadCurso(); modal(''); tests();
-    toast('Añadidas '+n+' preguntas de '+Object.keys(o).length+(Object.keys(o).length===1?' tema.':' temas.'));
+    toast('¡Listo! Tienes '+CUR.length+' preguntas del curso ('+Object.keys(d).length+' temas).');
   };
+  $('#yes').onclick=()=>apply($('#cin').value);
+  $('#cfile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>apply(String(r.result)); r.readAsText(f); };
 }
 const EXAMS = DATA.ext.map((ids,i)=>({id:'et'+(i+1), k:i+1, b:'t', ids}))
   .concat(DATA.exp.map((ids,i)=>({id:'ep'+(i+1), k:i+1, b:'p', ids})));
