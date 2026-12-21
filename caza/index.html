@@ -266,12 +266,13 @@ const QBY = Object.fromEntries(Q.map(q=>[q.id,q]));
 const QT = Q.filter(q=>q.b==='t'), QP = Q.filter(q=>q.b==='p');
 const EXAMS = DATA.ext.map((ids,i)=>({id:'et'+(i+1), k:i+1, b:'t', ids}))
   .concat(DATA.exp.map((ids,i)=>({id:'ep'+(i+1), k:i+1, b:'p', ids})));
-const EXAM_N = 30, PASS = 15, EXAM_MIN = 60;   // nota de aprobado provisional
+const EXAM_N = 30, PASSB = {t:20, p:25}, EXAM_MIN = 60;   // Orden 13/2015: teórico 20 de 30, práctico 25 de 30
+const PASS = b=>PASSB[b||'t'];
 const L = ['A','B','C'];
 const KEY = 'licaza-v1';
 const BNAME = {t:'teórico', p:'práctico'};
 const exName = e=>'Examen '+BNAME[e.b]+' '+e.k;
-const passed = e=>S.best[e.id]!==undefined && S.best[e.id]>=PASS;
+const passed = e=>S.best[e.id]!==undefined && S.best[e.id]>=PASS(e.b);
 const nextExam = b=>EXAMS.find(e=>e.b===b && !passed(e)) || null;
 
 /* ---------- storage ---------- */
@@ -354,7 +355,7 @@ function home(){
     <button class="cta" id="exam">${I.play} ${nx?'Hacer '+exName(nx).toLowerCase():'Examen inteligente'}</button>
     <p class="muted" style="text-align:center;margin:-6px 0 0">${nx?`Llevas ${npass} de ${mine.length} aprobados`:'¡Has aprobado los '+mine.length+'!'} · ${EXAM_N} preguntas · ${EXAM_MIN} min</p>
     ${nx?`<button class="btn smart" id="smart"><span class="ic blue" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${I.spark}</span><span style="text-align:left"><b style="display:block">Examen inteligente</b><small class="muted" style="font-size:13px;font-weight:600">Repasa tus fallos y lo que aún no has visto</small></span></button>`:''}
-    ${last.length?`<div class="sec">Últimos exámenes</div><div class="last">${last.map(x=>`<div class="pill ${x.ok>=PASS?'ok':'bad'}">${x.ok}/${x.total}<small>${x.ok>=PASS?'APTO':'NO APTO'}</small></div>`).join('')}</div>`:''}
+    ${last.length?`<div class="sec">Últimos exámenes</div><div class="last">${last.map(x=>`<div class="pill ${x.ok>=PASS(x.b)?'ok':'bad'}">${x.ok}/${x.total}<small>${x.ok>=PASS(x.b)?'APTO':'NO APTO'}</small></div>`).join('')}</div>`:''}
     <div class="grid2">
       <button class="tile" data-go="tests"><span class="ic blue">${I.list}</span><b>Tests</b><span>Exámenes y tests por tema</span></button>
       <button class="tile" data-go="fallos"><span class="ic red">${I.x}</span><b>Mis fallos</b><span>${nf? nf+' por repasar':'Sin fallos pendientes'}</span></button>
@@ -395,10 +396,10 @@ function tests(){
   }
   app.innerHTML = segHTML() + `
     <div class="sec">Exámenes ${b==='t'?'de teoría':'prácticos'} · ${npass} de ${mine.length} aprobados</div>
-    <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${EXAM_N} preguntas, ${EXAM_MIN} minutos, apruebas con ${PASS}. ${b==='t'?'Preguntas de los 18 temas mezcladas.':'Fotos de especies de los temas 19, 20 y 21.'}</p>
+    <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${EXAM_N} preguntas, ${EXAM_MIN} minutos, apruebas con ${PASS(b)}. ${b==='t'?'Preguntas de los 18 temas mezcladas.':'Fotos de especies de los temas 19, 20 y 21.'}</p>
     <div class="card switch"><div><label for="exfix">Corregir exámenes al momento</label><small>Si lo desactivas, ves la nota al final, como en el examen real</small></div><input type="checkbox" id="exfix" ${S.examFix?'checked':''}></div>
     <div class="card"><div class="tests" style="padding:0">
-      ${mine.map(e=>{const s=S.best[e.id]; const cls=s===undefined?'':(s>=PASS?'ok':'bad');
+      ${mine.map(e=>{const s=S.best[e.id]; const cls=s===undefined?'':(s>=PASS(e.b)?'ok':'bad');
         return `<button class="tst ${cls}" data-exam="${e.id}"><b>Examen ${e.k}</b><span>${s===undefined?'Sin hacer':s+'/'+EXAM_N}</span></button>`}).join('')}
       <button class="tst all" id="rndexam"><b>Examen inteligente</b><span>Te corrige al momento · salen más las que fallas</span></button>
     </div></div>
@@ -439,10 +440,10 @@ function progreso(){
   shell('Progreso');
   const exams = S.hist.filter(x=>x.mode==='exam');
   const answered = Q.filter(q=>S.stats[q.id]).length;
-  const chart = b=>{ const last = exams.filter(x=>x.b===b).slice(-10); const passPct = PASS/EXAM_N*100;
+  const chart = b=>{ const last = exams.filter(x=>x.b===b).slice(-10); const passPct = PASS(b)/EXAM_N*100;
     return `<div class="sec">Exámenes ${b==='t'?'de teoría':'prácticos'}</div><div class="card">${last.length? `<div class="chart">
-        <div class="pass" style="bottom:${passPct}%"><em>${PASS}</em></div>
-        ${last.map(x=>`<div class="b ${x.ok>=PASS?'ok':'bad'}" style="height:${x.ok/x.total*100}%"><span>${x.ok}</span></div>`).join('')}
+        <div class="pass" style="bottom:${passPct}%"><em>${PASS(b)}</em></div>
+        ${last.map(x=>`<div class="b ${x.ok>=PASS(b)?'ok':'bad'}" style="height:${x.ok/x.total*100}%"><span>${x.ok}</span></div>`).join('')}
       </div>` : '<p class="muted" style="margin:0;text-align:center">Aquí verás la nota de tus simulacros.</p>'}</div>`; };
   const row = (n,name,qs)=>{ const ok=qs.filter(q=>S.stats[q.id]&&S.stats[q.id].last===1).length; const bad=qs.filter(q=>S.stats[q.id]&&S.stats[q.id].last===0).length;
     return `<div class="trow"><span class="n">${n}</span><span class="nm">${esc(name)}</span><span class="p">${Math.round(ok/qs.length*100)}%</span>
@@ -458,7 +459,7 @@ function progreso(){
     <div class="card stack">${TEMAS.map((name,i)=>row(i+1,name,QT.filter(q=>q.t===i+1))).join('')}
       ${GRUPOS.map((name,g)=>{const qs=QP.filter(q=>q.g===g); return row(qs[0].t,name,qs);}).join('')}
       <p class="muted" style="margin:0">Verde: acertadas la última vez. Rojo: falladas.</p></div>
-    ${exams.length?`<div class="sec">Historial</div><div class="card">${exams.slice(-15).reverse().map(x=>`<div class="hist"><span><b>${x.k?(x.b==='t'?'Teórico ':'Práctico ')+x.k:(x.b==='t'?'Teórico':'Práctico')+' intel.'}</b> · ${fdate(x.d)}</span><span>${mmss(x.secs)} · <b class="${x.ok>=PASS?'tagok':'tagbad'}">${x.ok}/${x.total}</b></span></div>`).join('')}</div>`:''}
+    ${exams.length?`<div class="sec">Historial</div><div class="card">${exams.slice(-15).reverse().map(x=>`<div class="hist"><span><b>${x.k?(x.b==='t'?'Teórico ':'Práctico ')+x.k:(x.b==='t'?'Teórico':'Práctico')+' intel.'}</b> · ${fdate(x.d)}</span><span>${mmss(x.secs)} · <b class="${x.ok>=PASS(x.b)?'tagok':'tagbad'}">${x.ok}/${x.total}</b></span></div>`).join('')}</div>`:''}
     <div class="sec">Copia de seguridad</div>
     <div class="card stack">
       <p class="muted" style="margin:0">Guarda tu progreso en un texto y recupéralo en otro móvil, o si reinstalas la app.</p>
@@ -749,7 +750,7 @@ function finish(timeout){
   if(s.mode==='exam') S.hist.push({d:Date.now(), ok, total, secs:Math.round(secs), mode:'exam', k:s.examK||0, b:s.b});
   if(s.testId && total===s.list.length) S.best[s.testId] = Math.max(S.best[s.testId]??-1, ok);
   save();
-  const passN = s.mode==='exam'? PASS : Math.ceil(total*.8);
+  const passN = s.mode==='exam'? PASS(s.b) : Math.ceil(total*.8);
   const pass = total>0 && ok>=passN;
   shell(s.title, {back:'close', nav:false}); $('#hback').onclick=()=>go(s.back);
   app.innerHTML = `
@@ -757,7 +758,7 @@ function finish(timeout){
       ${timeout?'<span class="sub">Se acabó el tiempo</span>':''}
       <span class="big">${ok}/${total}</span>
       <span class="verdict">${s.mode==='exam'?(pass?'Apto':'No apto'):(pass?'¡Aprobado!':'Suspendido')}</span>
-      <span class="sub">${s.mode==='exam'?`Necesitas ${PASS} aciertos de ${EXAM_N}`:'Objetivo: 80 % de aciertos'} · ${mmss(secs)}</span>
+      <span class="sub">${s.mode==='exam'?`Necesitas ${PASS(s.b)} aciertos de ${EXAM_N}`:'Objetivo: 80 % de aciertos'} · ${mmss(secs)}</span>
     </div>
     ${pass?`<div class="love"><span class="love-t">¡Enhorabuena! 🎉</span><span class="love-m">Erika eres la mejor, Jorge te quiere mucho 😘😘</span></div>`:''}
     <div class="stats3">
