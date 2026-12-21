@@ -295,7 +295,7 @@ function loadCurso(){
   let d={}; try{ d = JSON.parse(localStorage.getItem(CKEY)||'{}')||{}; }catch(e){}
   for(let i=Q.length-1;i>=0;i--) if(Q[i].b==='c'){ delete QBY[Q[i].id]; Q.splice(i,1); }
   CUR = [];
-  Object.keys(d).sort((a,b)=>a-b).forEach(t=>d[t].forEach(([q,o,a],i)=>{ const x={id:'c'+t+'-'+(i+1), t:+t, n:i+1, q, o, a, b:'c'}; CUR.push(x); Q.push(x); QBY[x.id]=x; }));
+  Object.keys(d).sort((a,b)=>a-b).forEach(t=>d[t].forEach(([q,o,a,img],i)=>{ const x={id:'c'+t+'-'+(i+1), t:+t, n:i+1, q, o, a, b:'c', cimg:img||null}; CUR.push(x); Q.push(x); QBY[x.id]=x; }));
   return d;
 }
 loadCurso();
@@ -355,7 +355,7 @@ const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const shuffle = a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const mmss = s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const fdate = t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' · '+new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-const photo = q=>q.img&&q.img.startsWith('svg:')?`<div class="photo draw">${SVGS[q.img.slice(4)]}</div>`:q.img?`<div class="photo"><img src="fotos/${q.img}.jpg" alt="Foto de la pregunta"></div>`:'';
+const photo = q=>q.cimg?`<div class="photo"><img src="${q.cimg}" alt="Foto de la pregunta"></div>`:q.img&&q.img.startsWith('svg:')?`<div class="photo draw">${SVGS[q.img.slice(4)]}</div>`:q.img?`<div class="photo"><img src="fotos/${q.img}.jpg" alt="Foto de la pregunta"></div>`:'';
 const md = s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const qwhere = q=>q.b==='c'?`Test del curso · Tema ${q.t} · pregunta ${q.n}`:q.b==='t'?`Tema ${q.t} · pregunta ${q.n} del temario`:`Tema ${q.t} · ${GRUPOS[q.g]}`;
 const I = {
@@ -449,11 +449,12 @@ function temaBtn(key, num, name, qs, isP){
       <span class="bar" style="margin-top:8px"><i class="g" style="width:${ok/qs.length*100}%"></i><i class="r" style="width:${bad/qs.length*100}%"></i></span></span>
     <span class="tema-go">${I.play}</span></button>`;
 }
-function cursoHTML(sets){
-  const ts=[...new Set(CUR.map(q=>q.t))];
+function cursoHTML(sets, b){
+  const ts=[...new Set(CUR.map(q=>q.t))].filter(t=>b==='t'?t<=18:t>18);
   ts.forEach(t=>{ sets['curso-'+t]={qs:CUR.filter(q=>q.t===t), title:'Curso · Tema '+t}; });
+  if(b!=='t') return ts.length? `<div class="sec">Tests prácticos del curso de la Federación</div>`+ts.map(t=>temaBtn('curso-'+t, t, tname(t), sets['curso-'+t].qs, true)).join('') : '';
   return `<div class="sec">Tests del curso de la Federación</div>`+
-    (ts.length? ts.map(t=>temaBtn('curso-'+t, t, tname(t), sets['curso-'+t].qs, t>18)).join('')+`<button class="link" id="cimp">Añadir o actualizar tests del curso</button>`
+    (ts.length? ts.map(t=>temaBtn('curso-'+t, t, tname(t), sets['curso-'+t].qs, false)).join('')+`<button class="link" id="cimp">Añadir o actualizar tests del curso</button>`
       : `<div class="card stack"><p class="muted" style="margin:0">Aquí aparecerán los tests de cada tema del curso oficial. Se guardan solo en tu móvil.</p><button class="btn main" id="cimp">Añadir tests del curso</button></div>`);
 }
 function tests(){
@@ -475,7 +476,7 @@ function tests(){
         return `<button class="tst ${cls}" data-exam="${e.id}"><b>Examen ${e.k}</b><span>${s===undefined?'Sin hacer':s+'/'+EXAM_N}</span></button>`}).join('')}
       <button class="tst all" id="rndexam"><b>Examen inteligente</b><span>Te corrige al momento · salen más las que fallas</span></button>
     </div></div>
-    ${b==='t'?cursoHTML(sets):''}
+    ${cursoHTML(sets,b)}
     <div class="sec">${b==='t'?'Por temas':'Por grupos de especies'}</div>
     <div class="card stack">
       <div class="switch"><div><label for="inst">Corregir al momento</label><small>Si lo desactivas, ves la nota al terminar el test</small></div><input type="checkbox" id="inst" ${S.instant?'checked':''}></div>
