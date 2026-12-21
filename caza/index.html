@@ -345,8 +345,10 @@ try{ const v = JSON.parse(localStorage.getItem(KEY)||'null'); if(v) S = Object.a
 if(!S.v2){ for(const k in S.best) if(k.startsWith('ep')) delete S.best[k]; S.v2=1; try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){} }
 const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} };
 function record(q, ok){ const s = S.stats[q.id]||{c:0,w:0}; ok?s.c++:s.w++; s.last = ok?1:0; S.stats[q.id]=s; }
-const fallos = ()=>Q.filter(q=>S.stats[q.id] && S.stats[q.id].last===0);
-const marcadas = ()=>Q.filter(q=>S.flags[q.id]);
+const soloCurso = ()=>S.soloCurso!==false && CUR.length>0;
+const curPool = b=>CUR.filter(q=>b==='t'?q.t<=18:q.t>18);
+const fallos = ()=>Q.filter(q=>S.stats[q.id] && S.stats[q.id].last===0 && (!soloCurso()||q.b==='c'));
+const marcadas = ()=>Q.filter(q=>S.flags[q.id] && (!soloCurso()||q.b==='c'));
 
 /* ---------- helpers ---------- */
 const $ = s=>document.querySelector(s);
@@ -382,7 +384,7 @@ function ring(pct, label, color){
 function readiness(b){
   const h = S.hist.filter(x=>x.mode==='exam' && x.b===b).slice(-5);
   if(h.length) return Math.round(h.reduce((a,x)=>a+x.ok/x.total,0)/h.length*100);
-  const pool = b==='t'?QT:QP;
+  const pool = soloCurso()&&curPool(b).length? curPool(b) : (b==='t'?QT:QP);
   return Math.round(pool.filter(q=>S.stats[q.id]&&S.stats[q.id].last===1).length/pool.length*100);
 }
 /* ---------- shell ---------- */
@@ -408,17 +410,17 @@ function home(){
   const b = S.block, pr = readiness(b);
   const exams = S.hist.filter(x=>x.mode==='exam' && x.b===b);
   const last = exams.slice(-8).reverse();
-  const nf = fallos().length, nm = marcadas().length, nx = nextExam(b);
+  const nf = fallos().length, nm = marcadas().length, sc = soloCurso(), nx = sc?null:nextExam(b);
   const mine = EXAMS.filter(e=>e.b===b), npass = mine.filter(passed).length;
   app.innerHTML = segHTML() + `
     <div class="hero">
       <div><h2>${exams.length? (pr>=80?'¡Vas muy bien!':'Sigue practicando'):(b==='t'?'Examen de teoría':'Examen práctico')}</h2>
       <p>${exams.length? (Math.min(5,exams.length)===1?'Nota de tu último simulacro.':`Nota media de tus últimos ${Math.min(5,exams.length)} simulacros.`)
-        :(b==='t'?'Preguntas de los 18 temas. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.':'Reconocer especies, armas y trofeos. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.')}</p></div>
+        :sc?'Preguntas de los tests oficiales del curso. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.':(b==='t'?'Preguntas de los 18 temas. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.':'Reconocer especies, armas y trofeos. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.')}</p></div>
       ${ring(pr, 'preparado', 'var(--sun)')}
     </div>
-    <button class="cta" id="exam">${I.play} ${nx?'Hacer '+exName(nx).toLowerCase():'Examen inteligente'}</button>
-    <p class="muted" style="text-align:center;margin:-6px 0 0">${nx?`Llevas ${npass} de ${mine.length} aprobados`:'¡Has aprobado los '+mine.length+'!'} · ${EXAM_N} preguntas · ${EXAM_MIN} min</p>
+    <button class="cta" id="exam">${I.play} ${sc?'Hacer examen del curso':nx?'Hacer '+exName(nx).toLowerCase():'Examen inteligente'}</button>
+    <p class="muted" style="text-align:center;margin:-6px 0 0">${sc?`Preguntas de los tests oficiales · apruebas con ${PASS(b)}`:nx?`Llevas ${npass} de ${mine.length} aprobados`:'¡Has aprobado los '+mine.length+'!'} · ${EXAM_N} preguntas · ${EXAM_MIN} min</p>
     ${nx?`<button class="btn smart" id="smart"><span class="ic blue" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${I.spark}</span><span style="text-align:left"><b style="display:block">Examen inteligente</b><small class="muted" style="font-size:13px;font-weight:600">Repasa tus fallos y lo que aún no has visto</small></span></button>`:''}
     ${last.length?`<div class="sec">Últimos exámenes</div><div class="last">${last.map(x=>`<div class="pill ${x.ok>=PASS(x.b)?'ok':'bad'}">${x.ok}/${x.total}<small>${x.ok>=PASS(x.b)?'APTO':'NO APTO'}</small></div>`).join('')}</div>`:''}
     <div class="grid2">
@@ -467,7 +469,18 @@ function tests(){
   } else {
     GRUPOS.forEach((name,g)=>{ const qs=QP.filter(q=>q.g===g); const t=qs[0].t; sets['grupo-'+g]={qs, title:name}; temasHTML += temaBtn('grupo-'+g, t, name, qs, true); });
   }
-  app.innerHTML = segHTML() + `
+  const sc = soloCurso();
+  const sw = `<div class="switch"><div><label for="inst">Corregir al momento</label><small>Si lo desactivas, ves la nota al terminar el test</small></div><input type="checkbox" id="inst" ${S.instant?'checked':''}></div>
+      <div class="switch"><div><label for="rnd">Orden aleatorio</label><small>Si lo desactivas, salen en orden</small></div><input type="checkbox" id="rnd" ${S.random?'checked':''}></div>`;
+  const soloSw = CUR.length? `<div class="card switch"><div><label for="solo">Solo preguntas del curso</label><small>${sc?'Desactívalo si quieres ver también las preguntas extra de la app':'Actívalo para practicar solo con los tests oficiales'}</small></div><input type="checkbox" id="solo" ${sc?'checked':''}></div>` : '';
+  app.innerHTML = segHTML() + (sc ? `
+    <div class="sec">Examen con preguntas del curso</div>
+    <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${Math.min(EXAM_N, curPool(b).length)} preguntas de los tests oficiales mezcladas, ${EXAM_MIN} minutos, apruebas con ${PASS(b)}. Salen más las que fallas.</p>
+    <div class="card switch"><div><label for="exfix">Corregir exámenes al momento</label><small>Si lo desactivas, ves la nota al final, como en el examen real</small></div><input type="checkbox" id="exfix" ${S.examFix?'checked':''}></div>
+    ${curPool(b).length?'<button class="cta" id="rndexam">'+I.play+' Hacer examen del curso</button>':'<p class="muted">Aún no tienes tests del curso de este bloque.</p>'}
+    ${cursoHTML(sets,b)}
+    <div class="card stack">${sw}</div>
+    ${soloSw}` : `
     <div class="sec">Exámenes ${b==='t'?'de teoría':'prácticos'} · ${npass} de ${mine.length} aprobados</div>
     <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${EXAM_N} preguntas, ${EXAM_MIN} minutos, apruebas con ${PASS(b)}. ${b==='t'?'Preguntas de los 18 temas mezcladas.':'Especies (temas 19, 20 y 21), armas y trofeos.'}</p>
     <div class="card switch"><div><label for="exfix">Corregir exámenes al momento</label><small>Si lo desactivas, ves la nota al final, como en el examen real</small></div><input type="checkbox" id="exfix" ${S.examFix?'checked':''}></div>
@@ -477,16 +490,15 @@ function tests(){
       <button class="tst all" id="rndexam"><b>Examen inteligente</b><span>Te corrige al momento · salen más las que fallas</span></button>
     </div></div>
     ${cursoHTML(sets,b)}
+    ${soloSw}
     <div class="sec">${b==='t'?'Por temas':'Por grupos de especies'}</div>
-    <div class="card stack">
-      <div class="switch"><div><label for="inst">Corregir al momento</label><small>Si lo desactivas, ves la nota al terminar el test</small></div><input type="checkbox" id="inst" ${S.instant?'checked':''}></div>
-      <div class="switch"><div><label for="rnd">Orden aleatorio</label><small>Si lo desactivas, salen en orden</small></div><input type="checkbox" id="rnd" ${S.random?'checked':''}></div>
-    </div>
-    ${temasHTML}`;
+    <div class="card stack">${sw}</div>
+    ${temasHTML}`);
   segBind(tests);
   const ci=$('#cimp'); if(ci) ci.onclick=importCurso;
   app.querySelectorAll('[data-exam]').forEach(x=>x.onclick=()=>startExam(EXAMS.find(e=>e.id===x.dataset.exam), 'tests'));
-  $('#rndexam').onclick=()=>startExam(null,'tests',b);
+  const rx=$('#rndexam'); if(rx) rx.onclick=()=>startExam(null,'tests',b);
+  const so=$('#solo'); if(so) so.onchange=e=>{ S.soloCurso=e.target.checked; save(); tests(); };
   $('#exfix').onchange = e=>{ S.examFix = e.target.checked; save(); };
   $('#inst').onchange = e=>{ S.instant = e.target.checked; save(); };
   $('#rnd').onchange = e=>{ S.random = e.target.checked; save(); };
@@ -671,7 +683,8 @@ function study(back){
     const term = norm($('#search').value.trim());
     // en fotos, una tarjeta por foto (solo la pregunta de la especie)
     const vis = q=>q.b==='t'||q.b==='c'||q.kind==='s'||q.kind==='a'||q.kind==='r';
-    const base = studyF==='all'?Q.filter(vis):studyF==='p'?QP.filter(vis):QT.filter(q=>'t'+q.t===studyF);
+    const base = soloCurso()? CUR.filter(q=>studyF==='all'||(studyF==='p'?q.t>18:'t'+q.t===studyF))
+      : studyF==='all'?Q.filter(vis):studyF==='p'?QP.filter(vis):QT.filter(q=>'t'+q.t===studyF);
     const res = base.filter(q=>!term || norm(q.q+' '+q.o.join(' ')+' '+(q.sp||'')).includes(term) && (q.kind!=='s'||norm(q.sp).includes(term)));
     $('#count').textContent = res.length+' preguntas';
     $('#list').innerHTML = res.slice(0,80).map(q=>{
@@ -705,7 +718,16 @@ function pick(pool, n, out, usedImg){
     if(q.img){ usedImg.add(q.img); pool = pool.filter(x=>x.q.img!==q.img); } else pool.splice(i,1);
   }
 }
+function cursoList(b){
+  const pool = curPool(b), n = Math.min(EXAM_N, pool.length), by = {};
+  pool.forEach(q=>{ (by[q.t]=by[q.t]||[]).push(q); });
+  const ts = Object.keys(by), raw = ts.map(t=>n*by[t].length/pool.length), qt = raw.map(Math.floor);
+  raw.map((r,i)=>[r-qt[i],i]).sort((x,y)=>y[0]-x[0]).slice(0, n-qt.reduce((s,x)=>s+x,0)).forEach(([,i])=>qt[i]++);
+  const out = [], used = new Set(); ts.forEach((t,i)=>pick(by[t], qt[i], out, used));
+  return shuffle(out);
+}
 function smartList(b){
+  if(soloCurso() && curPool(b).length) return cursoList(b);
   const out = [], used = new Set();
   if(b==='t') for(const t in DATA.qtt) pick(QT.filter(q=>q.t===+t), DATA.qtt[t], out, used);
   else {
@@ -717,6 +739,7 @@ function smartList(b){
 }
 function startExam(e, back='home', b){
   if(e) start({mode:'exam', b:e.b, list:e.ids.map(id=>QBY[id]), title:exName(e), testId:e.id, examK:e.k, back, limit:EXAM_MIN*60, fix:!!S.examFix});
+  else if(soloCurso() && curPool(b).length) start({mode:'exam', b, list:cursoList(b), title:'Examen '+BNAME[b]+' del curso', back, limit:EXAM_MIN*60, fix:!!S.examFix});
   else start({mode:'exam', b, list:smartList(b), title:'Examen '+BNAME[b]+' inteligente', back, limit:EXAM_MIN*60, fix:true});
 }
 function start(o){
