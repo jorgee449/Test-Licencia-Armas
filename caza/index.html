@@ -629,10 +629,25 @@ function resumenes(){
         <span style="min-width:0"><b>${esc(name)}</b><small>${seen?'<span class="tagok">Leído ✓</span>':'Sin leer'}</small></span><span class="tema-go">${I.play}</span></button>`; }).join('');
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>resumen(+b.dataset.t));
 }
+/* lo que pregunta el curso: pregunta → respuesta, sacado del archivo del curso (solo en este móvil) */
+function cursoResumen(t){
+  const qs = CUR.filter(q=>q.t===t);
+  if(!qs.length) return `<div class="card rsec"><h3>Lo que pregunta el curso</h3><p class="muted" style="margin:0">Carga el archivo de los tests del curso (Tests → Añadir tests del curso) y aquí verás todas sus preguntas con la respuesta.</p></div>`;
+  const meta = s=>/^(todas|ninguna|las dos|las tres|ambas|la a\)|las opciones|la b\)|a y b|b y c|las respuestas a)/i.test(s.trim());
+  const neg = s=>/incorrect|\bfals[ao]\b|\bNO\b|no es (la )?correcta|no está|no podría|no forma parte|no es necesario|no previene|no evita|no se considera|no es una|no es causa|no recomienda/.test(s);
+  const items = qs.map(q=>{
+    const ans = q.o[q.a]; let body;
+    if(/^todas/i.test(ans.trim())) body = q.o.filter((o,i)=>i!==q.a && !meta(o)).map(o=>`<span class="a ok">✓ ${esc(o)}</span>`).join('');
+    else if(/^(la |las respuestas )?([a-d])\) y (la )?([a-d])\)/i.test(ans.trim())){ const m=ans.toLowerCase().match(/([a-d])\) y (?:la )?([a-d])\)/); body=[m[1],m[2]].map(l=>q.o['abcd'.indexOf(l)]).filter(Boolean).map(o=>`<span class="a ok">✓ ${esc(o)}</span>`).join(''); }
+    else body = neg(q.q)? `<span class="a bad" style="text-decoration:none">✗ Es falsa: ${esc(ans)}</span>` : `<span class="a ok">✓ ${esc(ans)}</span>`;
+    return `<li class="rev" style="list-style:none;margin:0 0 4px -20px"><b style="font-weight:700">${esc(q.q)}</b>${body}</li>`; }).join('');
+  return `<div class="card rsec"><h3>Lo que pregunta el curso (${qs.length})</h3><p class="muted" style="margin:0">Todas las preguntas del test oficial de este tema con su respuesta. Léelas antes de hacer el test.</p><ul>${items}</ul></div>`;
+}
 function resumen(t){
   shell('Tema '+t, {back:'back', nav:false}); $('#hback').onclick=resumenes;
   S.read = S.read||{}; S.read[t]=1; save();
   app.innerHTML = `<h2 style="margin:0;font-size:22px;font-weight:900;line-height:1.2">${esc(TEMAS[t-1])}</h2>`+
+    cursoResumen(t)+
     DATA.res[t-1].map(([h,ps])=>`<div class="card rsec"><h3>${esc(h)}</h3><ul>${ps.map(p=>`<li>${md(p)}</li>`).join('')}</ul></div>`).join('')+
     `<button class="cta" id="go">${I.play} Hacer el test del tema ${t}</button>
      <div class="nav" style="grid-template-columns:1fr 1fr"><button class="btn" id="prev" ${t===1?'disabled':''}>Tema anterior</button><button class="btn main" id="next" ${t===18?'disabled':''}>Tema siguiente</button></div>`;
