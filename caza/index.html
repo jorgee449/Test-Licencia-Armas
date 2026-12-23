@@ -410,7 +410,7 @@ function home(){
   const b = S.block, pr = readiness(b);
   const exams = S.hist.filter(x=>x.mode==='exam' && x.b===b);
   const last = exams.slice(-8).reverse();
-  const nf = fallos().length, nm = marcadas().length, sc = soloCurso(), nx = sc?null:nextExam(b);
+  const nf = fallos().length, nm = marcadas().length, sc = soloCurso(), nx = sc?null:nextExam(b), ns = sc&&curPool(b).length?nextSim(b):null, nsim = sc&&curPool(b).length?simulacros(b).length:0;
   const mine = EXAMS.filter(e=>e.b===b), npass = mine.filter(passed).length;
   app.innerHTML = segHTML() + `
     <div class="hero">
@@ -419,8 +419,8 @@ function home(){
         :sc?'Preguntas de los tests oficiales del curso. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.':(b==='t'?'Preguntas de los 18 temas. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.':'Reconocer especies, armas y trofeos. Hasta que hagas un simulacro, el círculo muestra las que ya aciertas.')}</p></div>
       ${ring(pr, 'preparado', 'var(--sun)')}
     </div>
-    <button class="cta" id="exam">${I.play} ${sc?'Hacer examen del curso':nx?'Hacer '+exName(nx).toLowerCase():'Examen inteligente'}</button>
-    <p class="muted" style="text-align:center;margin:-6px 0 0">${sc?`Preguntas de los tests oficiales · apruebas con ${PASS(b)}`:nx?`Llevas ${npass} de ${mine.length} aprobados`:'¡Has aprobado los '+mine.length+'!'} · ${EXAM_N} preguntas · ${EXAM_MIN} min</p>
+    <button class="cta" id="exam">${I.play} ${sc?(ns?'Hacer simulacro '+ns:'Simulacro al azar'):nx?'Hacer '+exName(nx).toLowerCase():'Examen inteligente'}</button>
+    <p class="muted" style="text-align:center;margin:-6px 0 0">${sc?(ns?`Llevas ${nsim-simulacros(b).filter((l,i)=>!simPassed(b,i+1)).length} de ${nsim} simulacros aprobados · apruebas con ${PASS(b)}`:`¡Has aprobado los ${nsim} simulacros!`):nx?`Llevas ${npass} de ${mine.length} aprobados`:'¡Has aprobado los '+mine.length+'!'} · ${EXAM_N} preguntas · ${EXAM_MIN} min</p>
     ${nx?`<button class="btn smart" id="smart"><span class="ic blue" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center">${I.spark}</span><span style="text-align:left"><b style="display:block">Examen inteligente</b><small class="muted" style="font-size:13px;font-weight:600">Repasa tus fallos y lo que aún no has visto</small></span></button>`:''}
     ${last.length?`<div class="sec">Últimos exámenes</div><div class="last">${last.map(x=>`<div class="pill ${x.ok>=PASS(x.b)?'ok':'bad'}">${x.ok}/${x.total}<small>${x.ok>=PASS(x.b)?'APTO':'NO APTO'}</small></div>`).join('')}</div>`:''}
     <div class="grid2">
@@ -432,7 +432,7 @@ function home(){
       <button class="tile" id="fich"><span class="ic yellow">${I.camera}</span><b>Fichas de especies</b><span>${DATA.fichas.length} especies con foto</span></button>
     </div>`;
   segBind(home);
-  $('#exam').onclick = ()=>startExam(nx||null, 'home', b);
+  $('#exam').onclick = ()=>{ if(ns) startSim(b,ns,'home'); else startExam(nx||null, 'home', b); };
   const sm=$('#smart'); if(sm) sm.onclick = ()=>startExam(null, 'home', b);
   app.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>go(x.dataset.go));
   $('#flags').onclick = ()=>{ const m=marcadas(); if(m.length) start({mode:'practice', list:shuffle(m), title:'Preguntas marcadas', back:'home'}); else toast('Aún no has marcado ninguna. Usa la bandera ⚑ durante un test.'); };
@@ -474,10 +474,15 @@ function tests(){
       <div class="switch"><div><label for="rnd">Orden aleatorio</label><small>Si lo desactivas, salen en orden</small></div><input type="checkbox" id="rnd" ${S.random?'checked':''}></div>`;
   const soloSw = CUR.length? `<div class="card switch"><div><label for="solo">Solo preguntas del curso</label><small>${sc?'Desactívalo si quieres ver también las preguntas extra de la app':'Actívalo para practicar solo con los tests oficiales'}</small></div><input type="checkbox" id="solo" ${sc?'checked':''}></div>` : '';
   app.innerHTML = segHTML() + (sc ? `
-    <div class="sec">Examen con preguntas del curso</div>
-    <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${Math.min(EXAM_N, curPool(b).length)} preguntas de los tests oficiales mezcladas, ${EXAM_MIN} minutos, apruebas con ${PASS(b)}. Salen más las que fallas.</p>
+    <div class="sec">Simulacros de examen</div>
+    <p class="muted" style="margin:-8px 4px 0">Como el examen real: ${Math.min(EXAM_N, curPool(b).length)} preguntas de los tests oficiales mezcladas, ${EXAM_MIN} minutos, apruebas con ${PASS(b)}.</p>
     <div class="card switch"><div><label for="exfix">Corregir exámenes al momento</label><small>Si lo desactivas, ves la nota al final, como en el examen real</small></div><input type="checkbox" id="exfix" ${S.examFix?'checked':''}></div>
-    ${curPool(b).length?'<button class="cta" id="rndexam">'+I.play+' Hacer examen del curso</button>':'<p class="muted">Aún no tienes tests del curso de este bloque.</p>'}
+    ${curPool(b).length?`<div class="card"><div class="tests" style="padding:0">
+      ${simulacros(b).map((l,i)=>{const k=i+1, s=S.best[simId(b,k)]; const cls=s===undefined?'':(s>=PASS(b)?'ok':'bad');
+        return `<button class="tst ${cls}" data-sim="${k}"><b>Simulacro ${k}</b><span>${s===undefined?'Sin hacer':s+'/'+l.length}</span></button>`}).join('')}
+      <button class="tst all" id="rndexam"><b>Simulacro al azar</b><span>30 preguntas nuevas cada vez · salen más las que fallas</span></button>
+    </div></div>
+    <p class="muted" style="margin:-4px 4px 0">Entre todos los simulacros salen todas las preguntas del curso. Aprobados: ${simulacros(b).filter((l,i)=>simPassed(b,i+1)).length} de ${simulacros(b).length}.</p>`:'<p class="muted">Aún no tienes tests del curso de este bloque.</p>'}
     ${cursoHTML(sets,b)}
     <div class="card stack">${sw}</div>
     ${soloSw}` : `
@@ -498,6 +503,7 @@ function tests(){
   const ci=$('#cimp'); if(ci) ci.onclick=importCurso;
   app.querySelectorAll('[data-exam]').forEach(x=>x.onclick=()=>startExam(EXAMS.find(e=>e.id===x.dataset.exam), 'tests'));
   const rx=$('#rndexam'); if(rx) rx.onclick=()=>startExam(null,'tests',b);
+  app.querySelectorAll('[data-sim]').forEach(x=>x.onclick=()=>startSim(b,+x.dataset.sim));
   const so=$('#solo'); if(so) so.onchange=e=>{ S.soloCurso=e.target.checked; save(); tests(); };
   $('#exfix').onchange = e=>{ S.examFix = e.target.checked; save(); };
   $('#inst').onchange = e=>{ S.instant = e.target.checked; save(); };
@@ -752,6 +758,32 @@ function smartList(b){
   }
   return shuffle(out);
 }
+/* simulacros fijos: todas las preguntas del curso repartidas en exámenes de 30, mezclando temas */
+const SIMC = {};
+function simulacros(b){
+  const pool = curPool(b); const key = b+pool.length;
+  if(SIMC[b] && SIMC[b].key===key) return SIMC[b].list;
+  let seed = 2027; const rnd = ()=>{ seed=(seed+0x6D2B79F5)|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const sh = arr=>{ arr=arr.slice(); for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; };
+  const rounds = b==='t'?1:2, out = [];
+  for(let r=0;r<rounds;r++){
+    const by = {}; pool.slice().sort((x,y)=>x.id<y.id?-1:1).forEach(q=>{ (by[q.t]=by[q.t]||[]).push(q); });
+    const seq = []; Object.values(by).forEach(l=>{ sh(l).forEach((q,i)=>seq.push([(i+rnd())/l.length, q])); });
+    seq.sort((x,y)=>x[0]-y[0]); const all = seq.map(x=>x[1]);
+    const n = Math.ceil(all.length/EXAM_N);
+    for(let k=0;k<n;k++){ let l = all.slice(k*EXAM_N,(k+1)*EXAM_N);
+      if(l.length<EXAM_N){ const ids=new Set(l.map(q=>q.id)); l = l.concat(all.filter(q=>!ids.has(q.id)).slice(0,EXAM_N-l.length)); }
+      out.push(sh(l)); }
+  }
+  SIMC[b] = {key, list:out}; return out;
+}
+const simId = (b,k)=>'sim-'+b+'-'+k;
+const simPassed = (b,k)=>S.best[simId(b,k)]!==undefined && S.best[simId(b,k)]>=PASS(b);
+const nextSim = b=>{ const n=simulacros(b).length; for(let k=1;k<=n;k++) if(!simPassed(b,k)) return k; return null; };
+function startSim(b,k,back='tests'){
+  const l = simulacros(b)[k-1]; if(!l) return;
+  start({mode:'exam', b, list:l, title:'Simulacro '+BNAME[b]+' '+k, testId:simId(b,k), simK:k, back, limit:EXAM_MIN*60, fix:!!S.examFix});
+}
 function startExam(e, back='home', b){
   if(e) start({mode:'exam', b:e.b, list:e.ids.map(id=>QBY[id]), title:exName(e), testId:e.id, examK:e.k, back, limit:EXAM_MIN*60, fix:!!S.examFix});
   else if(soloCurso() && curPool(b).length) start({mode:'exam', b, list:cursoList(b), title:'Examen '+BNAME[b]+' del curso', back, limit:EXAM_MIN*60, fix:!!S.examFix});
@@ -862,7 +894,7 @@ function finish(timeout){
   const ok = counted.filter(i=>s.answers[i]===s.list[i].a).length;
   const blank = counted.filter(i=>s.answers[i]===undefined).length;
   const total = counted.length, bad = total-ok-blank;
-  if(s.mode==='exam') S.hist.push({d:Date.now(), ok, total, secs:Math.round(secs), mode:'exam', k:s.examK||0, b:s.b});
+  if(s.mode==='exam') S.hist.push({d:Date.now(), ok, total, secs:Math.round(secs), mode:'exam', k:s.examK||s.simK||0, b:s.b});
   if(s.testId && total===s.list.length) S.best[s.testId] = Math.max(S.best[s.testId]??-1, ok);
   save();
   const passN = s.mode==='exam'? PASS(s.b) : Math.ceil(total*.8);
@@ -883,14 +915,14 @@ function finish(timeout){
     </div>
     <div class="nav" style="grid-template-columns:1fr 1fr">
       <button class="btn" id="home">Salir</button>
-      <button class="btn main" id="again">${s.mode==='exam'?(s.examK?'Siguiente examen':'Otro examen'):'Repetir'}</button>
+      <button class="btn main" id="again">${s.mode==='exam'?(s.examK||s.simK?'Siguiente examen':'Otro examen'):'Repetir'}</button>
     </div>
     <div class="sec">Toca un número para ver la pregunta</div>
     <div class="card"><div class="ngrid">${s.list.map((q,i)=>{const a=s.answers[i]; const c=a===undefined?'':(a===q.a?'ok':'bad'); return `<button class="sn ${c}" data-i="${i}">${i+1}</button>`}).join('')}</div></div>
     <div id="detail" class="stack"></div>`;
   if(pass) confetti();
   $('#home').onclick=()=>go(s.back);
-  $('#again').onclick=()=>{ if(s.mode==='exam'){ if(s.examK){ const mine=EXAMS.filter(e=>e.b===s.b); const nx=mine.find(e=>e.k>s.examK&&!passed(e))||nextExam(s.b); startExam(nx||mine[s.examK%mine.length], s.back); } else startExam(null, s.back, s.b); } else start({mode:s.mode, list:(s.testId&&!S.random)?s.list:shuffle(s.list), title:s.title, testId:s.testId, back:s.back}); };
+  $('#again').onclick=()=>{ if(s.mode==='exam'){ if(s.simK){ const n=simulacros(s.b).length; let k=s.simK%n+1; for(let i=0;i<n && simPassed(s.b,k);i++) k=k%n+1; startSim(s.b,k,s.back); } else if(s.examK){ const mine=EXAMS.filter(e=>e.b===s.b); const nx=mine.find(e=>e.k>s.examK&&!passed(e))||nextExam(s.b); startExam(nx||mine[s.examK%mine.length], s.back); } else startExam(null, s.back, s.b); } else start({mode:s.mode, list:(s.testId&&!S.random)?s.list:shuffle(s.list), title:s.title, testId:s.testId, back:s.back}); };
   const showDetail = i=>{ const q=s.list[i], a=s.answers[i];
     $('#detail').innerHTML = `<div class="card rev"><span class="qnum">Pregunta ${i+1} · ${esc(qwhere(q))}</span>${photo(q)}<b>${esc(q.q)}</b>
       ${a===undefined?'<span class="muted">Sin responder</span>': a!==q.a?`<span class="a bad">${L[a]}) ${esc(q.o[a])}</span>`:''}
