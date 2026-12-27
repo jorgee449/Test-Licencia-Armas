@@ -41,6 +41,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 10p
 .banner small{display:block;font-size:16px;font-weight:600;margin-top:6px}
 .oigo{font-size:12px;color:#9fc9a8;margin:2px 2px 0;max-height:52px;overflow:hidden}
 .oigo b{color:#fff;font-weight:600}
+.logv{position:fixed;inset:0;display:none;background:#000a;z-index:9;padding:calc(env(safe-area-inset-top) + 20px) 14px 20px}
+.logp{background:#fff;color:#222;font-size:14px;padding:14px;border-radius:16px;overflow:auto;max-height:100%}
 .msg{font-size:13px;color:#ffd8a8;margin:0 2px}
 </style>
 </head>
@@ -51,6 +53,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 10p
 <div class="heard" id="heard"><small>Última carta oída</small><b>Pulsa «Escuchar» y que canten las cartas</b></div>
 <p class="msg" id="msg"></p>
 <div class="oigo" id="oigo"></div>
+<button id="log" style="flex:0;background:none;padding:4px 2px;font-size:13px;color:#9fc9a8;text-decoration:underline;font-weight:600;text-align:left">Ver todo lo que ha oído</button>
+<div class="logv" id="logv"><div class="logp"><b style="font-size:18px">Lo que ha oído el iPhone</b><p style="color:#666;margin:4px 0 10px">Si se ha saltado una carta, haz una captura de esto y mándamela.</p><div id="logl"></div><button id="logx" style="width:100%;margin-top:12px;background:#1f7a34">Cerrar</button></div></div>
 <div class="bar"><button id="undo">↩︎ Deshacer</button><button id="mic">🎤 Escuchar</button></div>
 <div class="banner" id="banner"><div id="btxt"></div></div>
 <script>
@@ -102,7 +106,7 @@ $('#board').onclick = e=>{ const c=e.target.closest('.c'); if(!c) return; const 
   if(st.on.includes(i)){ st.on=st.on.filter(x=>x!==i); st.hist=st.hist.filter(x=>x!==i); st.won=st.won.filter(done); save(); render(); }
   else mark(i,'mano'); };
 $('#undo').onclick = ()=>{ const i=st.hist.pop(); if(i===undefined) return; st.on=st.on.filter(x=>x!==i); st.won=st.won.filter(done); save(); render(); heard('Quitada: '+name(BOARD[i]), true); };
-$('#new').onclick = ()=>{ if(!confirm('¿Empezar una partida nueva? Se quitan todas las fichas.')) return; st={on:[],hist:[],won:[]}; save(); render(); heard('Partida nueva'); };
+$('#new').onclick = ()=>{ if(!confirm('¿Empezar una partida nueva? Se quitan todas las fichas.')) return; st={on:[],hist:[],won:[]}; save(); LOG=[]; logIdx={}; localStorage.removeItem('pokino-log'); render(); heard('Partida nueva'); };
 
 /* ---------- reconocer la carta cantada ---------- */
 // lo que puede escribir el iPhone al oír cada palabra
@@ -136,7 +140,18 @@ function heard(t, bad){ $('#heard').innerHTML = `<small>Última carta oída</sma
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec=null, listening=false, seen=new Set(), wake=null;
+let LOG = JSON.parse(localStorage.getItem('pokino-log')||'[]'), logIdx={};
+function apunta(key, texto, ids){
+  const hora = new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  if(logIdx[key]!==undefined && LOG[logIdx[key]]){ const L=LOG[logIdx[key]]; L.t=texto; L.c=ids; }
+  else { LOG.push({h:hora,t:texto,c:ids}); if(LOG.length>150) LOG=LOG.slice(-150); logIdx[key]=LOG.length-1; }
+  localStorage.setItem('pokino-log', JSON.stringify(LOG));
+}
+$('#log').onclick=()=>{ $('#logl').innerHTML = LOG.length? LOG.slice().reverse().map(L=>`<div style="border-bottom:1px solid #eee;padding:6px 0"><small style="color:#888">${L.h}</small> «${L.t.replace(/</g,'')}»<br><b style="color:${L.c.length?'#1f7a34':'#c92a2a'}">${L.c.length?'→ '+L.c.map(name).join(', '):'→ ninguna carta'}</b></div>`).join('') : '<p>Todavía no ha oído nada.</p>'; $('#logv').style.display='grid'; };
+$('#logx').onclick=()=>$('#logv').style.display='none';
+let lastRes=0;
 function procesa(texto, key){
+  if(!key.includes('alt')) apunta(key, texto, cartas(texto));
   cartas(texto).forEach(id=>{ const k=key+':'+id; if(seen.has(k)) return; seen.add(k);
     const i = BOARD.indexOf(id);
     if(i<0) heard(name(id)+' — no está en tu tablero', true);
@@ -145,9 +160,11 @@ function procesa(texto, key){
 }
 let sesion=0;
 function startRec(){
-  rec = new SR(); rec.lang='es-ES'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1; sesion++;
+  rec = new SR(); rec.lang='es-ES'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3; sesion++;
   const s=sesion;
-  rec.onresult = e=>{ for(let r=e.resultIndex;r<e.results.length;r++){ const t=e.results[r][0].transcript; procesa(t, s+'-'+r); oigo(t); } };
+  rec.onresult = e=>{ lastRes=Date.now(); for(let r=e.resultIndex;r<e.results.length;r++){ const R=e.results[r]; const t=R[0].transcript; procesa(t, s+'-'+r);
+      for(let k=1;k<R.length;k++) procesa(R[k].transcript, s+'-'+r+'-alt'+k); oigo(t); } };
+  rec.onstart = ()=>{ lastRes=Date.now(); };
   rec.onerror = e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ stop(); $('#msg').textContent='El iPhone no deja usar el micrófono. Ve a Ajustes › Safari › Micrófono y elige «Permitir», o abre la app desde Safari.'; } };
   rec.onend = ()=>{ if(listening){ try{ startRec(); }catch(e){ stop(); $('#msg').textContent='Se ha parado. Pulsa «Escuchar» otra vez.'; } } };
   rec.start();
@@ -159,6 +176,11 @@ async function go(){
   try{ wake = await navigator.wakeLock.request('screen'); }catch(e){}
 }
 function stop(){ listening=false; try{rec&&rec.stop();}catch(e){} $('#mic').classList.remove('on'); $('#mic').textContent='🎤 Escuchar'; try{wake&&wake.release();}catch(e){} }
+// el iPhone a veces se queda «dormido» escuchando: en cada silencio se renueva
+setInterval(()=>{ if(!listening||!rec) return; const q=Date.now()-lastRes;
+  if(q>4000 && q<6000) { try{ rec.stop(); }catch(e){} }           // silencio: renovar
+  else if(q>12000){ lastRes=Date.now(); try{ rec.abort(); }catch(e){} try{ startRec(); }catch(e){} } // colgado
+}, 1000);
 $('#mic').onclick = ()=>{ beep(0); listening?stop():go(); };
 document.addEventListener('visibilitychange',()=>{ if(document.hidden && listening) stop(); });
 render();
