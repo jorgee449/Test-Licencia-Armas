@@ -39,6 +39,8 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 10p
 .banner{position:fixed;inset:0;display:none;place-items:center;background:#000a;z-index:9}
 .banner div{background:#ffd43b;color:#3d2c00;font-size:44px;font-weight:900;padding:28px 40px;border-radius:24px;text-align:center;animation:pop .4s}
 .banner small{display:block;font-size:16px;font-weight:600;margin-top:6px}
+.oigo{font-size:12px;color:#9fc9a8;margin:2px 2px 0;max-height:52px;overflow:hidden}
+.oigo b{color:#fff;font-weight:600}
 .msg{font-size:13px;color:#ffd8a8;margin:0 2px}
 </style>
 </head>
@@ -48,6 +50,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 10p
 <div class="board" id="board"></div>
 <div class="heard" id="heard"><small>Última carta oída</small><b>Pulsa «Escuchar» y que canten las cartas</b></div>
 <p class="msg" id="msg"></p>
+<div class="oigo" id="oigo"></div>
 <div class="bar"><button id="undo">↩︎ Deshacer</button><button id="mic">🎤 Escuchar</button></div>
 <div class="banner" id="banner"><div id="btxt"></div></div>
 <script>
@@ -102,16 +105,24 @@ $('#undo').onclick = ()=>{ const i=st.hist.pop(); if(i===undefined) return; st.o
 $('#new').onclick = ()=>{ if(!confirm('¿Empezar una partida nueva? Se quitan todas las fichas.')) return; st={on:[],hist:[],won:[]}; save(); render(); heard('Partida nueva'); };
 
 /* ---------- reconocer la carta cantada ---------- */
-const NUM = {as:1,un:1,uno:1,una:1,'1':1,dos:2,'2':2,tres:3,'3':3,cuatro:4,'4':4,cinco:5,'5':5,seis:6,'6':6,siete:7,'7':7,
-  sota:10,diez:10,'10':10,caballo:11,caballos:11,once:11,'11':11,rey:12,reyes:12,doce:12,'12':12};
-const PAL = {oro:'o',oros:'o',horas:'o',hora:'o',moros:'o',copa:'c',copas:'c',cobas:'c',coba:'c',espada:'e',espadas:'e',basto:'b',bastos:'b',vastos:'b',vasto:'b',gastos:'b',pastos:'b'};
-const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ');
+// lo que puede escribir el iPhone al oír cada palabra
+const NUM = {as:1,has:1,haz:1,az:1,ass:1,un:1,uno:1,una:1,'1':1,dos:2,'2':2,tres:3,'3':3,cuatro:4,cuarto:4,'4':4,cinco:5,'5':5,seis:6,says:6,'6':6,siete:7,siente:7,'7':7,
+  sota:10,sotas:10,zota:10,sola:10,soda:10,diez:10,'10':10,caballo:11,caballos:11,cabello:11,cavallo:11,once:11,'11':11,rey:12,reyes:12,rei:12,ley:12,doce:12,'12':12};
+const PAL = {oro:'o',oros:'o',horas:'o',hora:'o',moros:'o',toros:'o',coros:'o',loros:'o',lloros:'o',orgs:'o',
+  copa:'c',copas:'c',cobas:'c',coba:'c',topas:'c',copias:'c',
+  espada:'e',espadas:'e',espaldas:'e',
+  basto:'b',bastos:'b',vastos:'b',vasto:'b',gastos:'b',pastos:'b',vasos:'b',basos:'b',bastas:'b'};
+const BASE = {oros:'o',copas:'c',espadas:'e',bastos:'b'};
+function lev(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
+function palo(x){ if(PAL[x]) return PAL[x]; if(x.length<4) return null; for(const k in BASE) if(lev(x,k)<=1 || lev(x,k.slice(0,-1))<=1) return BASE[k]; return null; }
+const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d+)/g,' $1 ').replace(/[^a-z0-9ñ ]/g,' ');
 function cartas(texto){
   const w = norm(texto).split(/\s+/).filter(Boolean), out=[];
-  w.forEach((x,i)=>{ const p=PAL[x]; if(!p) return;
-    for(let j=i-1;j>=Math.max(0,i-4);j--){ if(PAL[w[j]]) break; if(NUM[w[j]]!==undefined){ out.push(NUM[w[j]]+p); break; } } });
+  w.forEach((x,i)=>{ const p=palo(x); if(!p) return;
+    for(let j=i-1;j>=Math.max(0,i-4);j--){ if(palo(w[j])) break; if(NUM[w[j]]!==undefined){ out.push(NUM[w[j]]+p); break; } } });
   return out;
 }
+function oigo(t){ const w=t.trim().split(/\s+/); $('#oigo').innerHTML='El iPhone oye: <b>«'+w.slice(-12).join(' ').replace(/</g,'')+'»</b>'; }
 function heard(t, bad){ $('#heard').innerHTML = `<small>Última carta oída</small><b class="${bad?'no':''}">${t}</b>`; }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -127,7 +138,7 @@ let sesion=0;
 function startRec(){
   rec = new SR(); rec.lang='es-ES'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1; sesion++;
   const s=sesion;
-  rec.onresult = e=>{ for(let r=e.resultIndex;r<e.results.length;r++){ procesa(e.results[r][0].transcript, s+'-'+r); } };
+  rec.onresult = e=>{ for(let r=e.resultIndex;r<e.results.length;r++){ const t=e.results[r][0].transcript; procesa(t, s+'-'+r); oigo(t); } };
   rec.onerror = e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ stop(); $('#msg').textContent='El iPhone no deja usar el micrófono. Ve a Ajustes › Safari › Micrófono y elige «Permitir», o abre la app desde Safari.'; } };
   rec.onend = ()=>{ if(listening){ try{ startRec(); }catch(e){ stop(); $('#msg').textContent='Se ha parado. Pulsa «Escuchar» otra vez.'; } } };
   rec.start();
