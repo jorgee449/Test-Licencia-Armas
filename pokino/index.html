@@ -115,10 +115,16 @@ const PAL = {oro:'o',oros:'o',horas:'o',hora:'o',moros:'o',toros:'o',coros:'o',l
 const BASE = {oros:'o',copas:'c',espadas:'e',bastos:'b'};
 function lev(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let p=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const t=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1)); p=t; } } return d[b.length]; }
 function palo(x){ if(PAL[x]) return PAL[x]; if(x.length<4) return null; for(const k in BASE) if(lev(x,k)<=1 || lev(x,k.slice(0,-1))<=1) return BASE[k]; return null; }
-const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d+)/g,' $1 ').replace(/[^a-z0-9ñ ]/g,' ');
+// cómo puede escribir el iPhone «as»: palabras cortas que solo cuentan si van justo antes de «de + palo»
+const AS_JUNTO = new Set(['a','ah','ha','has','haz','az','as','ass','hace','hase','ase','asi','es','elas','las','los','eas','has','az','hay','al','ah','aa','vas','ya']);
+const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d+)/g,' $1 ').replace(/[^a-z0-9ñ ]/g,' ')
+  .replace(/\b(as|has|haz|az|ase|hase|elas)de\b/g,'$1 de').replace(/\b(as|has|haz)(oros?|copas?|espadas?|bastos?)\b/g,'$1 $2');
 function cartas(texto){
   const w = norm(texto).split(/\s+/).filter(Boolean), out=[];
   w.forEach((x,i)=>{ const p=palo(x); if(!p) return;
+    // «as de oros», «has de oros», «a de oros»… (pegado al palo)
+    const j1 = w[i-1]==='de' ? i-2 : i-1;
+    if(j1>=0 && AS_JUNTO.has(w[j1]) && NUM[w[j1]]===undefined){ out.push('1'+p); return; }
     for(let j=i-1;j>=Math.max(0,i-4);j--){ if(palo(w[j])) break; if(NUM[w[j]]!==undefined){ out.push(NUM[w[j]]+p); break; } } });
   return out;
 }
