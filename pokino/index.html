@@ -119,8 +119,11 @@ function palo(x){ if(PAL[x]) return PAL[x]; if(x.length<4) return null; for(cons
 const AS_JUNTO = new Set(['a','ah','ha','has','haz','az','as','ass','hace','hase','ase','asi','es','elas','las','los','eas','has','az','hay','al','ah','aa','vas','ya']);
 const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d+)/g,' $1 ').replace(/[^a-z0-9ñ ]/g,' ')
   .replace(/\b(as|has|haz|az|ase|hase|elas)de\b/g,'$1 de').replace(/\b(as|has|haz)(oros?|copas?|espadas?|bastos?)\b/g,'$1 $2');
+// motes: una sola palabra que ya es una carta
+const MOTES = {copon:'1c',copones:'1c',cupon:'1c',capon:'1c',compon:'1c',copom:'1c'};
 function cartas(texto){
   const w = norm(texto).split(/\s+/).filter(Boolean), out=[];
+  w.forEach(x=>{ if(MOTES[x]) out.push(MOTES[x]); });
   w.forEach((x,i)=>{ const p=palo(x); if(!p) return;
     // «as de oros», «has de oros», «a de oros»… (pegado al palo)
     const j1 = w[i-1]==='de' ? i-2 : i-1;
