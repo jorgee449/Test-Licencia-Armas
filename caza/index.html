@@ -364,6 +364,7 @@ const I = {
   save:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   spark:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  ear:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>',
   close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.87l12-7.5a1 1 0 0 0 0-1.74l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
@@ -398,7 +399,7 @@ function shell(title, {back=null, timer=false, nav=true}={}){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-function go(t){ stopTimer(); session=null; tab=t; ({home,tests,fallosView,progreso})[t==='fallos'?'fallosView':t](); }
+function go(t){ stopListen(); stopTimer(); session=null; tab=t; ({home,tests,fallosView,progreso})[t==='fallos'?'fallosView':t](); }
 function modal(html){ $('#modal').innerHTML = html?`<div class="sheet"><div class="card">${html}</div></div>`:''; }
 function toast(msg){ modal(`<p style="margin:0;font-weight:700">${esc(msg)}</p><button class="btn main" id="mok">Entendido</button>`); $('#mok').onclick=()=>modal(''); }
 const segHTML = ()=>`<div class="seg" id="seg"><button data-b="t" aria-pressed="${S.block==='t'}">Teoría</button><button data-b="p" aria-pressed="${S.block==='p'}">Práctico</button></div>`;
@@ -428,6 +429,7 @@ function home(){
       <button class="tile" data-go="fallos"><span class="ic red">${I.x}</span><b>Mis fallos</b><span>${nf? nf+' por repasar':'Sin fallos pendientes'}</span></button>
       <button class="tile" id="flags"><span class="ic yellow">${I.flag}</span><b>Marcadas</b><span>${nm? nm+(nm===1?' pregunta':' preguntas'):'Marca las dudosas con la bandera'}</span></button>
       <button class="tile" id="study"><span class="ic green">${I.book}</span><b>Estudiar</b><span>Preguntas y fotos con su respuesta</span></button>
+      <button class="tile" id="listen"><span class="ic blue">${I.ear}</span><b>Escuchar</b><span>Te lee preguntas y respuestas</span></button>
       <button class="tile" id="resum"><span class="ic green">${I.list}</span><b>Resúmenes</b><span>Lo importante de los 18 temas</span></button>
       <button class="tile" id="fich"><span class="ic yellow">${I.camera}</span><b>Fichas de especies</b><span>${DATA.fichas.length} especies con foto</span></button>
     </div>`;
@@ -438,6 +440,7 @@ function home(){
   $('#flags').onclick = ()=>{ const m=marcadas(); if(m.length) start({mode:'practice', list:shuffle(m), title:'Preguntas marcadas', back:'home'}); else toast('Aún no has marcado ninguna. Usa la bandera ⚑ durante un test.'); };
   $('#study').onclick = ()=>study('home');
   $('#resum').onclick = ()=>resumenes();
+  $('#listen').onclick = ()=>escuchar('home');
   $('#fich').onclick = ()=>fichas();
 }
 
@@ -655,9 +658,11 @@ function resumen(t){
   app.innerHTML = `<h2 style="margin:0;font-size:22px;font-weight:900;line-height:1.2">${esc(TEMAS[t-1])}</h2>`+
     cursoResumen(t)+
     DATA.res[t-1].map(([h,ps])=>`<div class="card rsec"><h3>${esc(h)}</h3><ul>${ps.map(p=>`<li>${md(p)}</li>`).join('')}</ul></div>`).join('')+
-    `<button class="cta" id="go">${I.play} Hacer el test del tema ${t}</button>
+    `<button class="btn main" id="lis" style="display:flex;align-items:center;justify-content:center;gap:8px">${I.ear} Escuchar las preguntas del tema ${t}</button>
+     <button class="cta" id="go">${I.play} Hacer el test del tema ${t}</button>
      <div class="nav" style="grid-template-columns:1fr 1fr"><button class="btn" id="prev" ${t===1?'disabled':''}>Tema anterior</button><button class="btn main" id="next" ${t===18?'disabled':''}>Tema siguiente</button></div>`;
   $('#go').onclick=()=>{ const qs=QT.filter(q=>q.t===t); start({mode:'practice', list:S.random?shuffle(qs):qs, title:'Tema '+t, testId:'tema-'+t, back:'home'}); };
+  $('#lis').onclick=()=>{ LS.f='t'+t; escuchar('res'+t); };
   $('#prev').onclick=()=>resumen(t-1); $('#next').onclick=()=>resumen(t+1);
 }
 /* ---------- fichas de especies ---------- */
@@ -689,6 +694,103 @@ function fichas(){
   const nx=list[fichaI+1]; if(nx) nx.img.forEach(([im])=>{ const x=new Image(); x.src='fotos/'+im+'.jpg'; });
 }
 
+/* ---------- escuchar: lee en voz alta pregunta y respuesta ---------- */
+const LS = {f:'all', i:0, playing:false, tok:0, list:[]};
+let lisWake = null;
+function lisPool(){
+  const src = soloCurso()? CUR.filter(q=>q.t<=18) : QT;
+  if(LS.f==='fallos') return src.filter(q=>S.stats[q.id] && S.stats[q.id].last===0);
+  if(LS.f==='all') return src;
+  return src.filter(q=>'t'+q.t===LS.f);
+}
+const lisCfg = ()=>Object.assign({opts:false, pausa:4, vel:1, rnd:false}, S.lis||{});
+function hablaLimpio(s){ return String(s).replace(/\s+/g,' ').replace(/\bart\.\s*/gi,'artículo ').replace(/\bm\.?\s/g,' metros ').replace(/\bkm\b/gi,'kilómetros').replace(/\bnº\b/gi,'número').replace(/[«»"]/g,'').trim().replace(/[.\s]+$/,''); }
+function lisTextos(q, opts){
+  const ans = q.o[q.a], t = ans.trim(); let r;
+  const meta = s=>/^(todas|ninguna|las dos|las tres|ambas|la a\)|las opciones|la b\)|a y b|b y c|las respuestas a)/i.test(s.trim());
+  const pair = t.toLowerCase().match(/^(?:la |las respuestas )?([a-d])\) y (?:la )?([a-d])\)/);
+  if(/^todas/i.test(t)) r = opts ? 'Todas son correctas.' : 'Todas son correctas: '+q.o.filter((o,i)=>i!==q.a && !meta(o)).join('. ');
+  else if(pair) r = opts ? 'La '+pair[1].toUpperCase()+' y la '+pair[2].toUpperCase()+'.' : [pair[1],pair[2]].map(l=>q.o['abcd'.indexOf(l)]).filter(Boolean).join('. Y también: ');
+  else r = opts ? 'La '+L[q.a]+': '+ans : ans;
+  const preg = hablaLimpio(q.q) + (opts ? '. '+q.o.map((o,i)=>L[i]+': '+hablaLimpio(o)).join('. ') : '');
+  return [preg, 'Respuesta: '+hablaLimpio(r)];
+}
+function lisVoz(){ const vs = speechSynthesis.getVoices().filter(v=>/^es[-_]ES/i.test(v.lang));
+  return vs.find(v=>/m[oó]nica|jorge|paulina|marisol|google/i.test(v.name)) || vs[0] || speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang)); }
+function decir(texto, tok){
+  // en trozos cortos: así el móvil no se corta con frases largas
+  const trozos = texto.match(/[^.;:!?]+[.;:!?]*/g) || [texto];
+  return trozos.reduce((p, tr)=>p.then(()=>new Promise(res=>{
+    if(tok!==LS.tok || !tr.trim()) return res();
+    const u = new SpeechSynthesisUtterance(tr.trim()); u.lang='es-ES'; const v=lisVoz(); if(v) u.voice=v; u.rate=lisCfg().vel;
+    let hecho=false; const fin=()=>{ if(!hecho){ hecho=true; res(); } };
+    u.onend=fin; u.onerror=fin; setTimeout(fin, 2500 + tr.length*140/lisCfg().vel);
+    speechSynthesis.speak(u);
+  })), Promise.resolve());
+}
+const espera = (ms, tok)=>new Promise(r=>{ const t0=Date.now(); const k=()=>{ if(tok!==LS.tok||Date.now()-t0>=ms) r(); else setTimeout(k,120); }; k(); });
+async function lisBucle(){
+  const tok = ++LS.tok;
+  while(LS.playing && tok===LS.tok && LS.i < LS.list.length){
+    const q = LS.list[LS.i], [p, r] = lisTextos(q, lisCfg().opts);
+    lisPinta(false);
+    await decir(p, tok); if(tok!==LS.tok) return;
+    await espera(lisCfg().pausa*1000, tok); if(tok!==LS.tok) return;
+    lisPinta(true);
+    await decir(r, tok); if(tok!==LS.tok) return;
+    await espera(1800, tok); if(tok!==LS.tok) return;
+    LS.i++;
+  }
+  if(LS.i >= LS.list.length && tok===LS.tok){ LS.playing=false; LS.i=0; lisPinta(false); decir('Fin. Has escuchado todas las preguntas.', ++LS.tok); }
+}
+function stopListen(){ LS.playing=false; LS.tok++; try{ speechSynthesis.cancel(); }catch(e){} try{ lisWake&&lisWake.release(); }catch(e){} lisWake=null; }
+async function lisPlay(){
+  if(!('speechSynthesis' in window)){ toast('Este móvil no puede leer en voz alta.'); return; }
+  LS.playing=true; speechSynthesis.cancel();
+  // el iPhone necesita que la primera frase salga del toque
+  const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);
+  try{ lisWake = await navigator.wakeLock.request('screen'); }catch(e){}
+  lisBucle();
+}
+function lisSalta(d){ const was=LS.playing; stopListen(); LS.i=Math.max(0,Math.min(LS.list.length-1, LS.i+d)); if(was) lisPlay(); else lisPinta(false); }
+function lisPinta(conResp){
+  const box=$('#lisbox'); if(!box) return;
+  const q=LS.list[LS.i];
+  if(!q){ box.innerHTML='<p class="muted" style="margin:0">No hay preguntas aquí.</p>'; return; }
+  const [, r] = lisTextos(q, lisCfg().opts);
+  box.innerHTML = `<span class="qnum">Pregunta ${LS.i+1} de ${LS.list.length} · Tema ${q.t}</span><b style="display:block;font-size:19px;line-height:1.3;margin:6px 0">${esc(q.q)}</b>
+    ${lisCfg().opts?q.o.map((o,i)=>`<div class="muted" style="margin:2px 0">${L[i]}) ${esc(o)}</div>`).join(''):''}
+    <div class="a ok" style="margin-top:10px;${conResp?'':'visibility:hidden'}">✓ ${esc(r.replace(/^Respuesta: /,''))}</div>`;
+  const pb=$('#lplay'); if(pb) pb.innerHTML = LS.playing? '❚❚ Pausa' : '▶ Escuchar';
+}
+function escuchar(back){
+  stopListen(); tab='home'; shell('Escuchar', {back:'back', nav:false});
+  $('#hback').onclick = ()=>{ stopListen(); if(String(back).startsWith('res')) resumen(+back.slice(3)); else go('home'); };
+  const c = lisCfg(), prevF = LS.f; LS.f='fallos'; const nf = lisPool().length; LS.f = prevF;
+  const filters = [['all','Todos los temas'],['fallos','Mis fallos ('+nf+')']].concat(TEMAS.map((_,i)=>['t'+(i+1),'Tema '+(i+1)]));
+  const mk = ()=>{ LS.list = lisPool(); if(lisCfg().rnd) LS.list = shuffle(LS.list); LS.i=0; };
+  app.innerHTML = `
+    <p class="muted" style="margin:0 4px">Te leo cada pregunta, te dejo unos segundos para pensar y te digo la respuesta. Ideal para estudiar sin mirar el móvil. <b>Deja la pantalla encendida</b>: si se bloquea, el iPhone deja de hablar.</p>
+    <div class="chips" id="lchips">${filters.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${LS.f===k}">${n}</button>`).join('')}</div>
+    <div class="card rev" id="lisbox"></div>
+    <div class="nav" style="grid-template-columns:1fr 2fr 1fr"><button class="btn" id="lprev">⏮</button><button class="btn main" id="lplay">▶ Escuchar</button><button class="btn" id="lnext">⏭</button></div>
+    <div class="card stack">
+      <div class="switch"><div><label for="lopts">Leer también las opciones</label><small>A, B, C, D, como en el examen</small></div><input type="checkbox" id="lopts" ${c.opts?'checked':''}></div>
+      <div class="switch"><div><label for="lrnd">Orden aleatorio</label><small>Mezcla las preguntas</small></div><input type="checkbox" id="lrnd" ${c.rnd?'checked':''}></div>
+      <div><label style="font-weight:700">Tiempo para pensar</label><div class="chips" id="lpausa" style="margin-top:6px">${[2,4,7].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${c.pausa===s}">${s} segundos</button>`).join('')}</div></div>
+      <div><label style="font-weight:700">Velocidad de voz</label><div class="chips" id="lvel" style="margin-top:6px">${[[0.85,'Lenta'],[1,'Normal'],[1.2,'Rápida']].map(([v,n])=>`<button class="chip" data-v="${v}" aria-pressed="${c.vel===v}">${n}</button>`).join('')}</div></div>
+    </div>`;
+  const set = (k,v)=>{ S.lis=Object.assign(lisCfg(),{[k]:v}); save(); };
+  mk(); lisPinta(false);
+  app.querySelectorAll('#lchips .chip').forEach(b=>b.onclick=()=>{ stopListen(); LS.f=b.dataset.f; app.querySelectorAll('#lchips .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===LS.f)); mk(); lisPinta(false); });
+  $('#lplay').onclick=()=>{ if(LS.playing){ stopListen(); lisPinta(false); } else { if(!LS.list.length) return; lisPlay(); lisPinta(false); } };
+  $('#lprev').onclick=()=>lisSalta(-1); $('#lnext').onclick=()=>lisSalta(1);
+  $('#lopts').onchange=e=>{ set('opts',e.target.checked); lisPinta(false); };
+  $('#lrnd').onchange=e=>{ set('rnd',e.target.checked); stopListen(); mk(); lisPinta(false); };
+  app.querySelectorAll('#lpausa .chip').forEach(b=>b.onclick=()=>{ set('pausa',+b.dataset.s); app.querySelectorAll('#lpausa .chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+  app.querySelectorAll('#lvel .chip').forEach(b=>b.onclick=()=>{ set('vel',+b.dataset.v); app.querySelectorAll('#lvel .chip').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && LS.playing){ stopListen(); lisPinta(false); } });
 /* ---------- estudiar ---------- */
 function study(back){
   tab = back; shell('Estudiar', {back:'back', nav:false});
